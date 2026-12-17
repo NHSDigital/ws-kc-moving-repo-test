@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mini Web Page Opener</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 2rem;
+      max-width: 700px;
+    }
+
+    h1 {
+      margin-top: 0;
+    }
+
+    .row {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+
+    input[type="url"] {
+      flex: 1;
+      padding: 0.5rem;
+    }
+
+    button {
+      padding: 0.5rem 1rem;
+      cursor: pointer;
+    }
+
+    #status {
+      margin-top: 0.75rem;
+      color: #b00020;
+      min-height: 1.2rem;
+    }
+  </style>
+</head>
+<body>
+  <h1>Mini Web Page Opener</h1>
+  <p>Enter a URL and click <strong>Open</strong>.</p>
+
+  <form id="open-form">
+    <div class="row">
+      <input id="url" type="url" placeholder="https://example.com" required>
+      <button type="submit">Open</button>
+    </div>
+  </form>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <script>
+    const form = document.getElementById("open-form");
+    const urlInput = document.getElementById("url");
+    const status = document.getElementById("status");
+
+    function normalizeUrl(rawUrl) {
+      const value = rawUrl.trim();
+      if (!value) {
+        return null;
+      }
+
+      const withProtocol = /^https?:\/\//i.test(value) ? value : `https://${value}`;
+
+      try {
+        const parsed = new URL(withProtocol);
+        if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+          return null;
+        }
+        return parsed.toString();
+      } catch {
+        return null;
+      }
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      status.textContent = "";
+
+      const normalized = normalizeUrl(urlInput.value);
+      if (!normalized) {
+        status.textContent = "Please enter a valid http(s) URL.";
+        return;
+      }
+
+      window.open(normalized, "_blank", "noopener,noreferrer");
+    });
+  </script>
+</body>
+</html>
